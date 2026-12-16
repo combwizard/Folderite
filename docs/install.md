@@ -35,7 +35,7 @@ The first start creates the config folder `%APPDATA%\Folderite` and a `config.js
 
 - four favorites: **Home**, **Desktop**, **Downloads** and **Documents**,
 - one action, **Open terminal here**, which runs `wt.exe` (Windows Terminal),
-- the Open windows and Clipboard sections on, and the Drives section off.
+- the Open windows submenu and the Clipboard section on, and the Drives section off.
 
 Folderite also keeps your folder history in `history.json` there, and writes `folderite.log` next to them when something goes wrong. See [Files and logs](files.md) for where these live and how to move them.
 

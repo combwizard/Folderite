@@ -81,6 +81,7 @@ static unsafe class Program
             case "run":
                 Process.Start(new ProcessStartInfo(t[1], string.Join(' ', t.Skip(2).Select(a => a.Contains(' ') ? $"\"{a}\"" : a))) { UseShellExecute = true });
                 break;
+            case "explore": Explore(t[1]); break;
             case "waitwin": Wins[t[1]] = WaitWin(t[2], t[3], t.Count > 4 ? I(t[4]) : 8000); break;
             case "place":
             {
@@ -127,6 +128,15 @@ static unsafe class Program
     }
 
     // ---- windows
+
+    // Opens an Explorer window even when another file manager handles folders: starting explorer.exe with a path goes
+    // through the folder's registered handler, and Explorer's own window object (ShellBrowserWindow) doesn't.
+    static void Explore(string path)
+    {
+        dynamic window = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("c08afd90-f2a1-11d1-8455-00a0c91f3880"), true)!)!;
+        window.Navigate2(path);
+        window.Visible = true;
+    }
 
     static nint WaitWin(string cls, string titlePrefix, int timeout)
     {

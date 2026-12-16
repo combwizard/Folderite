@@ -20,31 +20,19 @@ public sealed class MenuComposerTests
         string? current = null,
         IEnumerable<string>? open = null,
         IEnumerable<string>? recent = null,
-        string? clipboard = null) =>
-        new(current, (open ?? []).ToList(), (recent ?? []).ToList(), clipboard);
+        string? clipboard = null,
+        string? appName = null,
+        IEnumerable<string>? appRecent = null) =>
+        new(current, (open ?? []).ToList(), (recent ?? []).ToList(), clipboard, appName, appRecent?.ToList());
 
     private static IReadOnlyList<MenuNode> Build(AppConfig config, MenuContext ctx, IMenuCommands? cmd = null) =>
         MenuComposer.Build(config, ctx, cmd ?? new FakeCommands());
 
-    /// <summary>Items of the section that follows a header, up to the next separator.</summary>
-    private static List<MenuItem> SectionAfter(IReadOnlyList<MenuNode> nodes, string headerText)
-    {
-        int header = -1;
-        for (int i = 0; i < nodes.Count; i++)
-        {
-            if (nodes[i] is MenuHeader h && h.Text == headerText)
-                header = i;
-        }
-        Assert.True(header >= 0, $"No header '{headerText}'.");
+    private static SubMenu OpenWindows(IReadOnlyList<MenuNode> nodes) =>
+        nodes.OfType<SubMenu>().Single(s => s.Text == "Ope&n windows");
 
-        var items = new List<MenuItem>();
-        for (int j = header + 1; j < nodes.Count && nodes[j] is not MenuSeparator; j++)
-        {
-            if (nodes[j] is MenuItem item)
-                items.Add(item);
-        }
-        return items;
-    }
+    private static List<MenuItem> OpenWindowItems(IReadOnlyList<MenuNode> nodes) =>
+        OpenWindows(nodes).Children.Cast<MenuItem>().ToList();
 
     private static MenuItem FirstItemWithText(IEnumerable<MenuNode> nodes, string text) =>
         nodes.OfType<MenuItem>().First(i => i.Text == text);
@@ -229,7 +217,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(Current, open: [Current, @"C:\Work\Reports"]));
 
-        var items = SectionAfter(nodes, "Open windows");
+        var items = OpenWindowItems(nodes);
         Assert.Equal(new[] { @"C:\Work\Reports" }, items.Select(i => i.IconPath));
     }
 
@@ -241,7 +229,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: [@"C:\Work", @"c:\work\", @"C:\Other"]));
 
-        var items = SectionAfter(nodes, "Open windows");
+        var items = OpenWindowItems(nodes);
         Assert.Equal(new[] { @"C:\Work", @"C:\Other" }, items.Select(i => i.IconPath));
     }
 
@@ -253,7 +241,31 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: [@"C:\Work"]));
 
-        Assert.DoesNotContain(nodes, n => n is MenuHeader);
+        Assert.DoesNotContain(nodes.OfType<SubMenu>(), s => s.Text == "Ope&n windows");
+    }
+
+    [Fact]
+    public void OpenWindows_HiddenWhenOnlyTheCurrentFolderIsOpen()
+    {
+        var config = Config();
+        config.ShowOpenWindows = true;
+
+        var nodes = Build(config, Ctx(Current, open: [Current]));
+
+        Assert.DoesNotContain(nodes.OfType<SubMenu>(), s => s.Text == "Ope&n windows");
+    }
+
+    [Fact]
+    public void OpenWindows_ComesRightBeforeRecentInTheSameSection()
+    {
+        var config = Config();
+        config.ShowOpenWindows = true;
+
+        var nodes = Build(config, Ctx(open: [@"C:\Work"], recent: [@"C:\A"])).ToList();
+
+        int open = nodes.IndexOf(OpenWindows(nodes));
+        Assert.IsType<MenuSeparator>(nodes[open - 1]);
+        Assert.Equal("&Recent", Assert.IsType<SubMenu>(nodes[open + 1]).Text);
     }
 
     [Fact]
@@ -265,7 +277,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: open));
 
-        Assert.Equal(10, SectionAfter(nodes, "Open windows").Count);
+        Assert.Equal(10, OpenWindowItems(nodes).Count);
     }
 
     [Fact]
@@ -286,7 +298,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: [@"C:\Work\Reports"]));
 
-        var item = Assert.Single(SectionAfter(nodes, "Open windows"));
+        var item = Assert.Single(OpenWindowItems(nodes));
         Assert.Equal("Reports", item.Text);
         Assert.Equal(@"C:\Work", item.Detail);
     }
@@ -299,7 +311,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: [@"C:\Users\me\Docs\"]));
 
-        var item = Assert.Single(SectionAfter(nodes, "Open windows"));
+        var item = Assert.Single(OpenWindowItems(nodes));
         Assert.Equal("Docs", item.Text);
         Assert.Equal(@"C:\Users\me", item.Detail);
     }
@@ -312,7 +324,7 @@ public sealed class MenuComposerTests
 
         var nodes = Build(config, Ctx(open: [@"C:\R&D"]));
 
-        var item = Assert.Single(SectionAfter(nodes, "Open windows"));
+        var item = Assert.Single(OpenWindowItems(nodes));
         Assert.Equal("R&&D", item.Text);
         Assert.Equal(@"C:\", item.Detail);
     }
@@ -325,8 +337,7 @@ public sealed class MenuComposerTests
         config.ShowOpenWindows = true;
 
         var nodes = Build(config, Ctx(open: [@"C:\Work\Reports"]), cmd);
-        Assert.Single(SectionAfter(nodes, "Open windows"));
-        nodes.OfType<MenuItem>().First(i => i.IconPath == @"C:\Work\Reports").OnInvoke();
+        Assert.Single(OpenWindowItems(nodes)).OnInvoke();
 
         Assert.Equal(new[] { @"C:\Work\Reports" }, cmd.Navigated);
     }
@@ -361,6 +372,73 @@ public sealed class MenuComposerTests
         var item = Assert.IsType<MenuItem>(Assert.Single(recent.Children));
         Assert.Equal("Reports", item.Text);
         Assert.Equal(@"C:\Work", item.Detail);
+    }
+
+    [Fact]
+    public void AppRecent_OffByDefault_NotShown()
+    {
+        var nodes = Build(Config(), Ctx(recent: [@"C:\A"], appName: "Notepad", appRecent: [@"C:\B"]));
+
+        Assert.DoesNotContain(nodes.OfType<SubMenu>(), s => s.Text.StartsWith("Recent &in"));
+    }
+
+    [Fact]
+    public void AppRecent_WhenOn_FollowsRecentInTheSameSection()
+    {
+        var cmd = new FakeCommands();
+        var config = Config();
+        config.ShowAppRecent = true;
+
+        var nodes = Build(config, Ctx(recent: [@"C:\A"], appName: "Directory Opus", appRecent: [@"C:\Work\B"]), cmd);
+
+        int recent = nodes.ToList().FindIndex(n => n is SubMenu { Text: "&Recent" });
+        int app = nodes.ToList().FindIndex(n => n is SubMenu { Text: "Recent &in Directory Opus" });
+        Assert.Equal(recent + 1, app);
+        var item = Assert.IsType<MenuItem>(Assert.Single(((SubMenu)nodes[app]).Children));
+        Assert.Equal("B", item.Text);
+        Assert.Equal(@"C:\Work", item.Detail);
+        item.OnInvoke();
+        Assert.Equal(new[] { @"C:\Work\B" }, cmd.Navigated);
+    }
+
+    [Fact]
+    public void AppRecent_ShownEvenWhenRecentIsEmpty_WithItsOwnSeparator()
+    {
+        var config = Config();
+        config.ShowAppRecent = true;
+
+        var nodes = Build(config, Ctx(appName: "Notepad", appRecent: [@"C:\B"]));
+
+        Assert.DoesNotContain(nodes.OfType<SubMenu>(), s => s.Text == "&Recent");
+        int app = nodes.ToList().FindIndex(n => n is SubMenu { Text: "Recent &in Notepad" });
+        Assert.IsType<MenuSeparator>(nodes[app - 1]);
+    }
+
+    [Fact]
+    public void AppRecent_ExcludesCurrentPath_RespectsRecentCount_EscapesAppName()
+    {
+        var config = Config();
+        config.ShowAppRecent = true;
+        config.RecentCount = 2;
+
+        var nodes = Build(config, Ctx(Current, appName: "R&D Tool", appRecent: [Current, @"C:\A", @"C:\B", @"C:\C"]));
+
+        var app = nodes.OfType<SubMenu>().Single(s => s.Text == "Recent &in R&&D Tool");
+        Assert.Equal(new[] { @"C:\A", @"C:\B" }, app.Children.Cast<MenuItem>().Select(i => i.IconPath));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void AppRecent_NoAppOrNothingUsedThere_NotShown(string? appName)
+    {
+        var config = Config();
+        config.ShowAppRecent = true;
+
+        Assert.DoesNotContain(Build(config, Ctx(appName: appName, appRecent: [@"C:\B"])).OfType<SubMenu>(),
+            s => s.Text.StartsWith("Recent &in"));
+        Assert.DoesNotContain(Build(config, Ctx(appName: "Notepad", appRecent: [])).OfType<SubMenu>(),
+            s => s.Text.StartsWith("Recent &in"));
     }
 
     [Fact]

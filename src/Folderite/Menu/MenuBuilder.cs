@@ -24,7 +24,7 @@ internal sealed unsafe class MenuBuilder
     private uint _nextId;
     private MenuTheme? _theme;
 
-    private enum Kind { Item, SubMenu, Header, Placeholder, Separator }
+    private enum Kind { Item, SubMenu, Placeholder, Separator }
 
     private sealed record Entry(Kind Kind, string Text, string? Detail, string? IconPath, bool Disabled, bool IsDefault);
 
@@ -227,9 +227,6 @@ internal sealed unsafe class MenuBuilder
                 case MenuSeparator:
                     InsertSeparator(menu);
                     break;
-                case MenuHeader h:
-                    Add(menu, new Entry(Kind.Header, h.Text, null, h.IconPath, true, false), 0, default);
-                    break;
                 case MenuItem item:
                     var id = _nextId++;
                     _commands[id] = item;
@@ -346,9 +343,6 @@ internal sealed unsafe class MenuBuilder
                 width = 0;
                 height = (uint)t.SeparatorHeight;
                 return;
-            case Kind.Header:
-                height = (uint)t.HeaderHeight;
-                break;
             default:
                 height = (uint)t.RowHeight;
                 break;
@@ -358,19 +352,12 @@ internal sealed unsafe class MenuBuilder
         try
         {
             int w = t.Inset + t.Padding;
-            if (e.Kind == Kind.Header)
-            {
-                w += TextWidth(dc, t.HeaderFont, e.Text, DRAW_TEXT_FORMAT.DT_HIDEPREFIX);
-            }
-            else
-            {
-                w += t.IconSize + t.IconGap;
-                w += TextWidth(dc, e.IsDefault ? t.BoldFont : t.Font, e.Text, 0);
-                if (!string.IsNullOrEmpty(e.Detail))
-                    w += t.ColumnGap + Math.Min(t.MaxDetailWidth, TextWidth(dc, t.SmallFont, e.Detail, DRAW_TEXT_FORMAT.DT_NOPREFIX));
-                if (e.Kind == Kind.SubMenu)
-                    w += t.ChevronWidth;
-            }
+            w += t.IconSize + t.IconGap;
+            w += TextWidth(dc, e.IsDefault ? t.BoldFont : t.Font, e.Text, 0);
+            if (!string.IsNullOrEmpty(e.Detail))
+                w += t.ColumnGap + Math.Min(t.MaxDetailWidth, TextWidth(dc, t.SmallFont, e.Detail, DRAW_TEXT_FORMAT.DT_NOPREFIX));
+            if (e.Kind == Kind.SubMenu)
+                w += t.ChevronWidth;
             w += t.Padding + t.Inset;
             width = (uint)w;
         }
@@ -431,13 +418,6 @@ internal sealed unsafe class MenuBuilder
         }
 
         PInvoke.SetBkMode(dc, BACKGROUND_MODE.TRANSPARENT);
-
-        if (e.Kind == Kind.Header)
-        {
-            var hr = rc with { left = left, right = right };
-            DrawString(dc, t.HeaderFont, t.HeaderText, e.Text, hr, DRAW_TEXT_FORMAT.DT_HIDEPREFIX | DRAW_TEXT_FORMAT.DT_END_ELLIPSIS);
-            return;
-        }
 
         if (selected && !e.Disabled) FillPill(dc, rc, t);
 

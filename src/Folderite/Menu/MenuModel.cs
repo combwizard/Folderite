@@ -25,9 +25,6 @@ public sealed record SubMenu(
     Func<IReadOnlyList<MenuNode>>? LazyChildren = null,
     string? Detail = null) : MenuNode;
 
-/// <summary>Non-clickable label, rendered disabled.</summary>
-public sealed record MenuHeader(string Text, string? IconPath = null) : MenuNode;
-
 public sealed record MenuSeparator : MenuNode
 {
     public static readonly MenuSeparator Instance = new();

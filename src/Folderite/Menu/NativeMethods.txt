@@ -42,7 +42,6 @@ SystemParametersInfoForDpi
 GetSystemMetricsForDpi
 MonitorFromPoint
 GetDpiForMonitor
-DwmGetColorizationColor
 AttachThreadInput
 BitBlt
 CreateCompatibleBitmap

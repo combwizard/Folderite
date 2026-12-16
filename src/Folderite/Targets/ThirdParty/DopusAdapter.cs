@@ -58,46 +58,54 @@ internal sealed class DopusAdapter : ITargetAdapter
         if (Windows.Win32.PInvoke.FindWindowEx(default, default, "dopus.lister", null).IsNull) return [];
         try
         {
-            return QueryPaths().Select(e => e.Path)
-                .Where(p => !string.IsNullOrWhiteSpace(p))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            return FrontTabPaths(QueryPaths());
         }
         catch { return []; }
     }
 
-    private sealed record PathEntry(string Path, nint Lister, nint Tab, int Side, int TabState, bool ActiveTab, bool ActiveLister);
+    /// <summary>The folder each pane shows. Tabs behind the active one are left out: a lister layout can bring many of them.</summary>
+    internal static List<string> FrontTabPaths(IEnumerable<PathEntry> entries) =>
+        entries.Where(e => e.ActiveTab)
+            .Select(e => e.Path)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    internal sealed record PathEntry(string Path, nint Lister, nint Tab, int Side, int TabState, bool ActiveTab, bool ActiveLister);
 
     private List<PathEntry> QueryPaths(uint processId = 0)
     {
-        var list = new List<PathEntry>();
         string? rt = LocateRt(processId);
-        if (rt == null) return list;
+        if (rt == null) return [];
 
         string tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "folderite-dopus-" + Guid.NewGuid().ToString("N") + ".xml");
         try
         {
-            if (!Run(rt, "/info " + Quote(tmp) + ",paths") || !File.Exists(tmp)) return list;
-
-            var doc = XDocument.Load(tmp);
-            foreach (var p in doc.Descendants("path"))
-            {
-                string text = p.Value.Trim();
-                if (text.Length == 0) continue;
-                list.Add(new PathEntry(
-                    text,
-                    ParseHandle((string?)p.Attribute("lister")),
-                    ParseHandle((string?)p.Attribute("tab")),
-                    ParseInt((string?)p.Attribute("side")),
-                    ParseInt((string?)p.Attribute("tab_state")),
-                    p.Attribute("active_tab") != null,
-                    p.Attribute("active_lister") != null));
-            }
+            if (!Run(rt, "/info " + Quote(tmp) + ",paths") || !File.Exists(tmp)) return [];
+            return ParsePaths(XDocument.Load(tmp));
         }
-        catch { list.Clear(); }
+        catch { return []; }
         finally
         {
             try { File.Delete(tmp); } catch { }
+        }
+    }
+
+    /// <summary>The tabs in the XML that <c>dopusrt /info file,paths</c> writes.</summary>
+    internal static List<PathEntry> ParsePaths(XDocument doc)
+    {
+        var list = new List<PathEntry>();
+        foreach (var p in doc.Descendants("path"))
+        {
+            string text = p.Value.Trim();
+            if (text.Length == 0) continue;
+            list.Add(new PathEntry(
+                text,
+                ParseHandle((string?)p.Attribute("lister")),
+                ParseHandle((string?)p.Attribute("tab")),
+                ParseInt((string?)p.Attribute("side")),
+                ParseInt((string?)p.Attribute("tab_state")),
+                p.Attribute("active_tab") != null,
+                p.Attribute("active_lister") != null));
         }
         return list;
     }

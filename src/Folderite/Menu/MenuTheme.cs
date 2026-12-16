@@ -20,7 +20,6 @@ internal sealed unsafe class MenuTheme : IDisposable
     private const string Mdl2Face = "Segoe MDL2 Assets";
     private const uint SPI_GETNONCLIENTMETRICS = 0x29;
     private const byte CLEARTYPE_QUALITY = 5;
-    private const uint DefaultAccent = 0x0067C0;
 
     private bool _disposed;
 
@@ -49,10 +48,8 @@ internal sealed unsafe class MenuTheme : IDisposable
             Glyph = Rgb(0x5A5A5A);
             HoverFill = Color.FromArgb(0x0F, 0, 0, 0);
         }
-        HeaderText = Rgb(MixAccent(GetAccent(), IsDark));
 
         RowHeight = Scale(32);
-        HeaderHeight = Scale(26);
         SeparatorHeight = Scale(9);
         Inset = Scale(4);
         HoverRadius = Scale(4);
@@ -74,7 +71,6 @@ internal sealed unsafe class MenuTheme : IDisposable
         BoldFont = CreateFont(lf, height, 600);
         int smallHeight = Math.Max(1, (int)Math.Round(height * 0.85));
         SmallFont = CreateFont(lf, smallHeight, 400);
-        HeaderFont = CreateFont(lf, smallHeight, 600);
         GlyphFont = CreateGlyphFont(smallHeight);
     }
 
@@ -104,7 +100,6 @@ internal sealed unsafe class MenuTheme : IDisposable
     public COLORREF Text { get; }
     public COLORREF DimText { get; }
     public COLORREF DisabledText { get; }
-    public COLORREF HeaderText { get; }
     public COLORREF Separator { get; }
     public COLORREF Glyph { get; }
     public Color HoverFill { get; }
@@ -114,11 +109,9 @@ internal sealed unsafe class MenuTheme : IDisposable
     public HFONT Font { get; }
     public HFONT BoldFont { get; }
     public HFONT SmallFont { get; }
-    public HFONT HeaderFont { get; }
     public HFONT GlyphFont { get; }
 
     public int RowHeight { get; }
-    public int HeaderHeight { get; }
     public int SeparatorHeight { get; }
     public int Inset { get; }
     public int HoverRadius { get; }
@@ -133,7 +126,7 @@ internal sealed unsafe class MenuTheme : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        foreach (var font in new[] { Font, BoldFont, SmallFont, HeaderFont, GlyphFont })
+        foreach (var font in new[] { Font, BoldFont, SmallFont, GlyphFont })
             if (!font.IsNull) PInvoke.DeleteObject(font);
         if (!BackgroundBrush.IsNull) PInvoke.DeleteObject(BackgroundBrush);
     }
@@ -152,29 +145,6 @@ internal sealed unsafe class MenuTheme : IDisposable
         {
             return false;
         }
-    }
-
-    // Returns 0xRRGGBB.
-    private static uint GetAccent()
-    {
-        try
-        {
-            if (PInvoke.DwmGetColorizationColor(out var argb, out _).Succeeded) return argb & 0xFFFFFF;
-        }
-        catch
-        {
-            // Fall through to the default.
-        }
-        return DefaultAccent;
-    }
-
-    // Light: 35% toward black. Dark: 45% toward white.
-    private static uint MixAccent(uint rgb, bool dark)
-    {
-        uint Mix(uint c) => dark
-            ? (uint)Math.Round(c + (255 - c) * 0.45)
-            : (uint)Math.Round(c * 0.65);
-        return (Mix((rgb >> 16) & 0xFF) << 16) | (Mix((rgb >> 8) & 0xFF) << 8) | Mix(rgb & 0xFF);
     }
 
     private static LOGFONTW GetMenuLogFont(int dpi)
