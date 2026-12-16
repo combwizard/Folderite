@@ -53,8 +53,11 @@ internal sealed class ExplorerAdapter : ITargetAdapter
         var paths = new List<string>();
         try
         {
-            foreach (var browser in Browsers())
+            foreach (object browser in Browsers())
+            {
+                if (IsBackgroundTab(browser)) continue;
                 if (PathOf(browser) is { } p) paths.Add(p);
+            }
         }
         catch { }
         return paths;
@@ -94,6 +97,17 @@ internal sealed class ExplorerAdapter : ITargetAdapter
     {
         try { return (nint)Convert.ToInt64(browser.HWND); }
         catch { return 0; }
+    }
+
+    /// <summary>True for a tab behind another one. False when it can't be told, so the folder is still listed.</summary>
+    private static bool IsBackgroundTab(object browser)
+    {
+        nint root = HwndOf(browser);
+        if (root == 0) return false;
+        HWND activeTab = PInvoke.FindWindowEx(new HWND(root), HWND.Null, "ShellTabWindowClass", null);
+        if (activeTab.IsNull) return false;
+        HWND tab = TabWindowOf(browser);
+        return !tab.IsNull && tab != activeTab;
     }
 
     private static HWND TabWindowOf(object browser)

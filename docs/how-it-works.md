@@ -54,7 +54,7 @@ The callback swallows the button press and, later, the matching release. If it a
 
 The order is set in `App.Run`: Explorer, file dialogs, Directory Opus, Total Commander, XYplorer, Blender, desktop. `Matches` runs on the hook thread, so it has to be cheap: class names, process names, and at most a `FindWindowEx` or two. No COM and no process launches.
 
-Every adapter implements `ITargetAdapter` (`src/Folderite/Targets/ITargetAdapter.cs`): `Matches`, `GetCurrentPath`, `Navigate` and, for the **Open windows** section, `EnumerateOpenPaths`.
+Every adapter implements `ITargetAdapter` (`src/Folderite/Targets/ITargetAdapter.cs`): `Matches`, `GetCurrentPath`, `Navigate` and, for the **Open windows** submenu, `EnumerateOpenPaths`.
 
 ## The adapters
 
@@ -66,7 +66,7 @@ Folderite reads and drives Explorer through the `Shell.Application` COM object, 
 
 - **Read:** the entry's `Document.Folder.Self.Path`. A path that starts with `::` is a virtual folder and counts as no path.
 - **Navigate:** `Navigate2(path)` on the entry.
-- **Open windows:** the path of every entry.
+- **Open windows:** the path of the active tab's entry in each frame. If Folderite can't tell whether a tab is active, it lists it.
 
 ### File dialogs
 
@@ -85,7 +85,7 @@ Folderite reads and drives Explorer through the `Shell.Application` COM object, 
 
 - **Read:** `dopusrt /info <temp file>,paths` writes an XML file with one `<path>` for each tab: the lister and tab window handles, the side, which tab is active, and whether a tab is the source or destination. Folderite picks the tab that contains the window under the cursor, else the source tab, else the active one.
 - **Navigate:** `dopusrt /acmd Go "<path>"`. `Go` acts on the source tab of the most recently active lister. If the tab you clicked is the destination one, Folderite first runs `Set FOCUS=left` or `Set FOCUS=right` to make it the source.
-- **Open windows:** the same query, de-duplicated. If no lister exists, `dopusrt.exe` isn't started.
+- **Open windows:** the same query, keeping the active tab of each side, de-duplicated. If no lister exists, `dopusrt.exe` isn't started.
 
 Every call to `dopusrt.exe` is capped at two seconds. Arguments are passed as one raw string, because Opus parses its own quotes.
 

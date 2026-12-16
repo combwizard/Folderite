@@ -35,8 +35,9 @@ Quit a running Folderite from the tray before you test a build.
 - hotkeys and accelerators (`&` keys)
 - IPC between the tray app and Settings
 - dialog start folders
+- the tab list read from Directory Opus
 
-There are no tests for Explorer, the file dialogs or the third-party apps. Those are checked by hand with the checklist below.
+There are no other tests for Explorer, the file dialogs or the third-party apps. Those are checked by hand with the checklist below.
 
 ### Manual test checklist
 
@@ -53,6 +54,7 @@ There are no tests for Explorer, the file dialogs or the third-party apps. Those
 - Elevated Explorer/dialog: fails gracefully unless Folderite runs elevated
 - Keyboard shortcut: opens the menu for Explorer (active tab), a file dialog, Directory Opus (focused side) and the desktop; elsewhere picking a folder opens a new Explorer window; does nothing while paused; a shortcut that's taken shows a warning in Settings
 - Favorite with subfolders: submenu lists subfolders (by name / newest first); the folder itself is the bold top item; a disconnected network folder doesn't freeze the menu
+- Open windows: the submenu lists the active tab of each Explorer window and of each Directory Opus pane, and no background tabs
 - Recent folders: the same list over Explorer, Directory Opus and a file dialog; a folder inside a zip file (Explorer) or a 7z file (Opus) is not recorded
 - Recent in this app (when enabled): over Opus it is named **Recent in Directory Opus** and lists only folders used in Opus; over Notepad's Save dialog it is named after Notepad; not shown over the tray icon
 - Dialog start folder: off by default; when on, a new Open/Save dialog moves to the app's last folder and keeps the typed file name; a per-app folder wins; folder pickers work
@@ -68,7 +70,7 @@ The script captures in whatever theme Windows is using, so run it twice: once in
 pwsh tools\screenshots\capture.ps1
 ```
 
-You need the .NET 10 SDK, `ffmpeg` on the PATH, a free `X:` drive letter and a primary monitor of at least 1600x1080. The script takes over the mouse and keyboard for about a minute, so leave them alone until it prints `done`. Before it starts, it quits a running Folderite, and it restarts that copy afterwards. Directory Opus should not be replacing Explorer during the run.
+You need the .NET 10 SDK, `ffmpeg` on the PATH, a free `X:` drive letter and a primary monitor of at least 1600x1080. The script takes over the mouse and keyboard for about a minute, so leave them alone until it prints `done`. Before it starts, it quits a running Folderite, and it restarts that copy afterwards.
 
 The script hides the navigation pane in Explorer and file dialogs while it runs and restores the previous setting after. It also saves and puts back your clipboard.
 

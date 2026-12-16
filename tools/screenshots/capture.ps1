@@ -3,9 +3,8 @@
 # between light and dark mode (Settings > Personalization > Colors) and run this once in each.
 #
 # Takes over the mouse and keyboard for about a minute; don't touch them until it says "done".
-# Before running: make sure Directory Opus isn't replacing Explorer. A running Folderite is quit
-# for the capture and started again afterwards. Your clipboard is saved and put back, and so is the
-# navigation pane setting of Explorer and file dialogs (hidden while capturing).
+# A running Folderite is quit for the capture and started again afterwards. Your clipboard is saved
+# and put back, and so is the navigation pane setting of Explorer and file dialogs (hidden while capturing).
 #
 # Usage:  pwsh tools\screenshots\capture.ps1
 # Needs:  .NET 10 SDK, ffmpeg on PATH, a free X: drive letter, a primary monitor of at least 1600x1080.

@@ -5,10 +5,10 @@
 clipsave
 clip X:\Projects\notes-cli\docs
 backdrop 100 80 1500 1000 %BACKDROP%
-run explorer.exe X:\Work\Reports
+explore X:\Work\Reports
 waitwin rep CabinetWClass Reports
 place rep 1700 150 900 600
-run explorer.exe X:\Projects\aurora-web
+explore X:\Projects\aurora-web
 waitwin ex CabinetWClass aurora-web
 place ex 200 140 980 620
 fg ex

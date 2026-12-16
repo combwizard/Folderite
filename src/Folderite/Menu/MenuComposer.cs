@@ -60,25 +60,19 @@ internal static class MenuComposer
 
         AddFavorites(nodes, config.Favorites, cmd);
 
-        if (config.ShowOpenWindows)
-        {
-            var open = Distinct(ctx.OpenPaths, current).Take(MaxOpenWindows).ToList();
-            if (open.Count > 0)
-            {
-                nodes.Add(MenuSeparator.Instance);
-                nodes.Add(new MenuHeader("Open windows"));
-                foreach (var path in open)
-                    nodes.Add(FolderItem(path, cmd, showParent: true));
-            }
-        }
-
+        // Open windows and the recent submenus share one section.
+        var open = config.ShowOpenWindows
+            ? Distinct(ctx.OpenPaths, current).Take(MaxOpenWindows).ToList()
+            : [];
         int recentCount = Math.Max(0, config.RecentCount);
         var recent = Distinct(ctx.RecentPaths, current).Take(recentCount).ToList();
         var appRecent = config.ShowAppRecent && !string.IsNullOrWhiteSpace(ctx.AppName)
             ? Distinct(ctx.AppRecentPaths ?? [], current).Take(recentCount).ToList()
             : [];
-        if (recent.Count > 0 || appRecent.Count > 0)
+        if (open.Count > 0 || recent.Count > 0 || appRecent.Count > 0)
             nodes.Add(MenuSeparator.Instance);
+        if (open.Count > 0)
+            nodes.Add(new SubMenu("Ope&n windows", open.Select(p => (MenuNode)FolderItem(p, cmd, showParent: true)).ToList()));
         if (recent.Count > 0)
             nodes.Add(new SubMenu("&Recent", recent.Select(p => (MenuNode)FolderItem(p, cmd, showParent: true)).ToList()));
         if (appRecent.Count > 0)

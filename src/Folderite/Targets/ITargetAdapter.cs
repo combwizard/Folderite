@@ -29,6 +29,6 @@ public interface ITargetAdapter
     /// <summary>Navigate the window to <paramref name="path"/>. Returns false on failure.</summary>
     bool Navigate(in TargetWindow window, string path);
 
-    /// <summary>Folders currently shown in all windows of this kind (for the "Open windows" section).</summary>
+    /// <summary>Folders on show in all windows of this kind, without background tabs (for the "Open windows" submenu).</summary>
     IEnumerable<string> EnumerateOpenPaths() => [];
 }

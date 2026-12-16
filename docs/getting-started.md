@@ -22,7 +22,7 @@ If `config.json` has an error when Folderite starts or when you choose **Reload*
 ![The Folderite menu over an Explorer window: the current folder, favorites, open windows, recent folders and the clipboard folder](images/menu-light.png#only-light)
 ![The Folderite menu over an Explorer window: the current folder, favorites, open windows, recent folders and the clipboard folder](images/menu-dark.png#only-dark)
 
-From the top, the menu shows the folder you are in (as a submenu with **Copy path** and your actions), your favorites, **Open windows** with the folders open in other windows, a **Recent** submenu, the **Clipboard** folder when you have copied a folder path, and **Settings…** and **Reload**. On a fresh install, **Recent** is empty and hidden until Folderite has seen you visit a folder besides the one you are in. [The folder menu](menu.md) explains each section and when it shows.
+From the top, the menu shows the folder you are in (as a submenu with **Copy path** and your actions), your favorites, an **Open windows** submenu with the folders open in other windows, a **Recent** submenu, the **Clipboard** folder when you have copied a folder path, and **Settings…** and **Reload**. On a fresh install, **Recent** is empty and hidden until Folderite has seen you visit a folder besides the one you are in. [The folder menu](menu.md) explains each section and when it shows.
 
 ### Pick a folder
 

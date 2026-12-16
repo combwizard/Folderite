@@ -34,7 +34,7 @@ If you keep notes in comments, keep them in a copy of the file, or edit by hand 
 | `historyExclude` | list of text | `[]` | [Wildcard patterns](#history-exclusions) for folders that are never remembered. |
 | `actions` | list of [actions](#actions) | one action, **Open &terminal here** | Commands in the current folder's submenu. |
 | `disabledProcesses` | list of text | `[]` | Program names, without `.exe`, where Folderite does nothing. |
-| `showOpenWindows` | true or false | `true` | Show the **Open windows** section. |
+| `showOpenWindows` | true or false | `true` | Show the **Open windows** submenu. |
 | `showClipboard` | true or false | `true` | Show the **Clipboard** item when the clipboard holds a folder path. |
 | `enableOnDesktop` | true or false | `true` | Also open the menu on the desktop. Picking a folder there opens a new Explorer window. |
 | `hotkey` | text | `""` | The [keyboard shortcut](#keyboard-shortcut) that opens the menu. Empty means none. |

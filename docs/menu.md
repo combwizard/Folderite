@@ -23,7 +23,7 @@ Sections are separated by lines. A section that has nothing to show leaves out i
 | --- | --- |
 | [Current folder](#current-folder) | Folderite can read the folder of the window |
 | [Favorites](#favorites) | You have favorites |
-| [Open windows](#open-windows) | **Show open windows** is on, and another window is open on a folder |
+| [Open windows](#open-windows) | **Show open windows** is on, and another window is open on a folder. It shares a section with **Recent**. |
 | [Recent](#recent-folders) | **Recent folders** is above 0 and there is a folder to list |
 | [Recent in this app](#recent-folders-for-this-app) | **Show recent folders for this app** is on (off by default), and you have used a folder in the app the menu is over. It shares a section with **Recent**. |
 | [Drives](#drives) | **Show drives** is on (off by default) |
@@ -73,14 +73,18 @@ Folderite reads the disk only when you open that submenu. If a network folder or
 
 ### Open windows
 
-Under the heading **Open windows**, Folderite lists the folders open right now in:
+The **Open windows** submenu lists the folders open right now in:
 
-- Windows Explorer, including every tab,
-- Directory Opus,
-- Total Commander,
+- Windows Explorer,
+- Directory Opus, both panes,
+- Total Commander, both panels,
 - XYplorer.
 
-It shows up to 10, leaves out the folder you are in, and lists each folder once even if it is open in several windows. The dimmed text on the right is the parent folder.
+Picking one sends the window you are in to that folder. It does not switch to the other window.
+
+Only the tab in front counts. Folders in background tabs are left out, in Explorer and in each Directory Opus pane.
+
+The submenu shows up to 10 folders, leaves out the folder you are in, and lists each folder once even if it is open in several windows. The dimmed text on the right is the parent folder. With nothing to list, the submenu is hidden.
 
 File dialogs, Blender and the desktop add nothing to this list.
 
@@ -134,7 +138,7 @@ Every named item has an accelerator key. While the menu is open, press the lette
 
 - In a name you write yourself, put `&` before the letter: `&Projects` is picked with **P**. Type `&&` for a plain ampersand.
 - When no item has the letter marked, items whose name starts with that letter match. This is how you reach recent folders, open windows, subfolders and drives, which carry no `&`.
-- The built-in items use these letters: **C** for **Copy path**, **A** for **Add to favorites**, **R** for **Recent**, **I** for **Recent in** the app, **V** for **Drives**, **L** for **Clipboard**, **S** for **Settings…**, **D** for **Reload**. The starter favorites use **H**, **D**, **W** and **O**. The starter action uses **T**.
+- The built-in items use these letters: **C** for **Copy path**, **A** for **Add to favorites**, **N** for **Open windows**, **R** for **Recent**, **I** for **Recent in** the app, **V** for **Drives**, **L** for **Clipboard**, **S** for **Settings…**, **D** for **Reload**. The starter favorites use **H**, **D**, **W** and **O**. The starter action uses **T**.
 - If one letter matches only one item in the open menu, it is picked at once. If it matches several, the first press highlights the next match after the current one, and each further press moves to the following match. Press **Enter** to pick the highlighted item.
 
 The arrow keys, **Enter** and **Esc** work as in any Windows menu.

@@ -21,7 +21,7 @@ Works in Explorer windows, including Windows 11 windows with tabs.
 ![Middle-clicking in Explorer, picking Work, then Specs, then a recent folder](images/explorer-light.gif#only-light)
 ![Middle-clicking in Explorer, picking Work, then Specs, then a recent folder](images/explorer-dark.gif#only-dark)
 
-**What works.** Middle-click on the file list or any other part of the window except the tab row. The menu opens, and the folder you pick replaces what the window shows. With several tabs open, the active tab navigates. The **Open windows** section lists the folder of each Explorer tab. It shows each folder once, and at most 10 folders in all, counting other apps.
+**What works.** Middle-click on the file list or any other part of the window except the tab row. The menu opens, and the folder you pick replaces what the window shows. With several tabs open, the active tab navigates. The **Open windows** submenu lists the folder of the active tab in each Explorer window. It shows each folder once, and at most 10 folders in all, counting other apps.
 
 **How you can tell.** The top item of the menu is the folder of the active tab. In the picture, it is `aurora-web`.
 
@@ -52,7 +52,7 @@ You can also have new dialogs start in a folder you choose. That is covered in [
 
 Works in Directory Opus listers, in either pane and in any tab. Folderite talks to Opus through `dopusrt.exe`, the command-line program that comes with it. It looks for it next to the running `dopus.exe` first, then in `C:\Program Files\GPSoftware\Directory Opus\`.
 
-**What works.** Middle-click anywhere in the lister. The menu shows the folder of the tab you clicked, and the folder you pick goes into that pane. If you click the pane that isn't the active one, Folderite makes it the active one first, then sends the folder there. The **Open windows** section lists the tabs of all listers.
+**What works.** Middle-click anywhere in the lister. The menu shows the folder of the tab you clicked, and the folder you pick goes into that pane. If you click the pane that isn't the active one, Folderite makes it the active one first, then sends the folder there. The **Open windows** submenu lists the active tab of each pane in all listers. Tabs behind the active one are left out.
 
 **How you can tell.** The top item is the folder of the tab under the cursor. If the click isn't on a tab, it is the folder of the source pane.
 
@@ -67,7 +67,7 @@ Works in Directory Opus listers, in either pane and in any tab. Folderite talks 
 
 Works in Total Commander (the `TTOTAL_CMD` window). It needs Total Commander 9 or later.
 
-**What works.** Middle-click anywhere in the window. The menu shows the folder of the panel you clicked, and the folder you pick goes into that panel. The **Open windows** section lists both panels of every Total Commander window.
+**What works.** Middle-click anywhere in the window. The menu shows the folder of the panel you clicked, and the folder you pick goes into that panel. The **Open windows** submenu lists both panels of every Total Commander window.
 
 **How you can tell.** The top item is the folder of the clicked panel. If Folderite can't tell which panel the click was in, it shows the active one and sends the folder to the source panel.
 
@@ -86,7 +86,7 @@ If either goes wrong for you, [tell us](https://github.com/combwizard/Folderite/
 
 Works in XYplorer (class `ThunderRT6FormDC`, process `xyplorer`).
 
-**What works.** Middle-click in the window. The folder you pick is sent to XYplorer as a `::goto` command. The **Open windows** section lists the folder of each XYplorer window.
+**What works.** Middle-click in the window. The folder you pick is sent to XYplorer as a `::goto` command. The **Open windows** submenu lists the folder of each XYplorer window.
 
 **How you can tell.** The top item is the folder from the title bar. XYplorer's default title is the path followed by the program name and version, and Folderite reads the path from that.
 

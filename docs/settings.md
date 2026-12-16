@@ -152,7 +152,7 @@ Which sections the folder menu has. The page heading is **Sections**.
 | --- | --- | --- |
 | **Recent folders** | 15 | A slider from 0 to 50. The number of folders in the **Recent** submenu. At 0 the submenu is hidden. |
 | **Show recent folders for this app** | Off | Adds a second submenu under **Recent**, such as **Recent in Notepad**, with the folders you use most in the app the menu is opened over. It lists up to **Recent folders** entries. See [Recent folders for this app](menu.md#recent-folders-for-this-app). |
-| **Show open windows** | On | Adds an **Open windows** list with the folders open right now in Explorer and the other supported file managers, up to 10. |
+| **Show open windows** | On | Adds an **Open windows** submenu with the folders open right now in Explorer and the other supported file managers, up to 10. Background tabs are left out. |
 | **Show clipboard folder** | On | Adds a **Clipboard** item when the clipboard holds a folder path, unless it is the folder you are already in. |
 | **Show drives** | Off | Adds a **Drives** submenu with the free space on each drive. |
 | **Work on the desktop** | On | Also shows the menu on the desktop. Choosing a folder there opens it in a new Explorer window. |
